@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import {
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  CATEGORY_LIST,
+  withBase,
+} from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const allTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags))
+).sort();
+---
+
+<BaseLayout description={SITE_DESCRIPTION}>
+  <section class="hero">
+    <h1>{SITE_TITLE}</h1>
+    <p>{SITE_DESCRIPTION}</p>
+
+    <div class="category-pills">
+      {CATEGORY_LIST.map((cat) => (
+        <a class="category-pill" href={withBase(`/categories/${cat.id}/`)}>
+          {cat.label}
+        </a>
+      ))}
+    </div>
+  </section>
+
+  {allTags.length > 0 && (
+    <section class="tag-filter" aria-label="태그 필터">
+      <div class="tag-filter-label">태그 필터</div>
+      <div class="tag-list" id="tag-filter-list">
+        <button class="tag-btn active" type="button" data-tag="all">
+          전체 ({posts.length})
+        </button>
+        {allTags.map((tag) => (
+          <button class="tag-btn" type="button" data-tag={tag}>
+            #{tag}
+          </button>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 ? (
+    <section class="post-grid" id="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </section>
+  ) : (
+    <section class="empty-state">
+      <p>아직 발행된 글이 없습니다.</p>
+      <p>
+        검수 대기 중인 초안은 저장소의 <code>drafts/</code> 폴더에서 관리되며,
+        승인 후 발행되면 이곳에 자동으로 표시됩니다.
+      </p>
+    </section>
+  )}
+
+  <div id="no-filter-match" class="empty-state" style="display: none;">
+    선택한 태그에 해당하는 글이 없습니다.
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const buttons = document.querySelectorAll('#tag-filter-list .tag-btn');
+    const cards = document.querySelectorAll('#post-list .post-card');
+    const emptyMsg = document.getElementById('no-filter-match');
+    if (!buttons.length || !cards.length) return;
+
+    function applyFilter(selectedTag) {
+      let visibleCount = 0;
+      buttons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tag === selectedTag);
+      });
+      cards.forEach((card) => {
+        const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+        const match = selectedTag === 'all' || tags.includes(selectedTag);
+        card.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      });
+      if (emptyMsg) {
+        emptyMsg.style.display = visibleCount === 0 ? '' : 'none';
+      }
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.tag || 'all';
+        applyFilter(tag);
+        const url = new URL(window.location.href);
+        if (tag === 'all') {
+          url.searchParams.delete('tag');
+        } else {
+          url.searchParams.set('tag', tag);
+        }
+        window.history.replaceState({}, '', url);
+      });
+    });
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    if (initialTag) {
+      applyFilter(initialTag);
+    }
+  })();
+</script>

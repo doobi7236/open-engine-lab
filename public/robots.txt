@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://doobi7236.github.io/open-engine-lab/sitemap-index.xml

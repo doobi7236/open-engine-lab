@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORY_LIST, type CategoryMeta, withBase } from '../../consts';
+
+export async function getStaticPaths() {
+  return CATEGORY_LIST.map((cat) => ({
+    params: { category: cat.id },
+    props: { categoryMeta: cat },
+  }));
+}
+
+interface Props {
+  categoryMeta: CategoryMeta;
+}
+
+const { categoryMeta } = Astro.props;
+
+const posts = (await getCollection('blog'))
+  .filter((post) => post.data.category === categoryMeta.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categoryTags = Array.from(
+  new Set(posts.flatMap((post) => post.data.tags))
+).sort();
+---
+
+<BaseLayout
+  title={`${categoryMeta.label} (${categoryMeta.id})`}
+  description={categoryMeta.description}
+>
+  <section class="hero">
+    <h1>{categoryMeta.label}</h1>
+    <p>{categoryMeta.description}</p>
+  </section>
+
+  {categoryTags.length > 0 && (
+    <section class="tag-filter" aria-label="태그 필터">
+      <div class="tag-filter-label">태그 필터</div>
+      <div class="tag-list" id="cat-tag-filter-list">
+        <button class="tag-btn active" type="button" data-tag="all">
+          전체 ({posts.length})
+        </button>
+        {categoryTags.map((tag) => (
+          <button class="tag-btn" type="button" data-tag={tag}>
+            #{tag}
+          </button>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 ? (
+    <section class="post-grid" id="cat-post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </section>
+  ) : (
+    <section class="empty-state">
+      <p>아직 <strong>{categoryMeta.label}</strong> 카테고리에 발행된 글이 없습니다.</p>
+      <p>
+        <a href={withBase('/categories/')}>← 전체 카테고리로 돌아가기</a>
+      </p>
+    </section>
+  )}
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    const buttons = document.querySelectorAll('#cat-tag-filter-list .tag-btn');
+    const cards = document.querySelectorAll('#cat-post-list .post-card');
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selectedTag = btn.dataset.tag || 'all';
+        buttons.forEach((b) =>
+          b.classList.toggle('active', b.dataset.tag === selectedTag)
+        );
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+          const match = selectedTag === 'all' || tags.includes(selectedTag);
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>

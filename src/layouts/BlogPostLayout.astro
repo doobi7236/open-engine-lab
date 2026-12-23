@@ -1,0 +1,57 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { CATEGORIES, formatDate, withBase } from '../consts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, category } = post.data;
+const categoryMeta = CATEGORIES[category];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  tags={tags}
+>
+  <article class="prose">
+    <header class="article-header">
+      <div class="post-meta">
+        <a class="category-badge" href={withBase(`/categories/${category}/`)}>
+          {categoryMeta.label}
+        </a>
+        <time datetime={pubDate.toISOString()}>
+          작성: {formatDate(pubDate)}
+        </time>
+        {updatedDate && (
+          <time datetime={updatedDate.toISOString()}>
+            · 수정: {formatDate(updatedDate)}
+          </time>
+        )}
+      </div>
+
+      <h1>{title}</h1>
+      <p class="article-desc">{description}</p>
+
+      {tags.length > 0 && (
+        <div class="post-tags">
+          {tags.map((tag) => (
+            <a class="tag-chip" href={withBase(`/?tag=${encodeURIComponent(tag)}`)}>
+              #{tag}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <slot />
+
+    <a class="back-link" href={withBase('/')}>← 전체 글 목록으로 돌아가기</a>
+  </article>
+</BaseLayout>

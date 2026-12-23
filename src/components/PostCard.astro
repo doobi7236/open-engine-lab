@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES, formatDate, withBase } from '../consts';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, tags, category } = post.data;
+const categoryMeta = CATEGORIES[category];
+const postUrl = withBase(`/blog/${post.id}/`);
+---
+
+<article
+  class="post-card"
+  data-category={category}
+  data-tags={tags.join(',')}
+>
+  <div class="post-meta">
+    <a class="category-badge" href={withBase(`/categories/${category}/`)}>
+      {categoryMeta.label}
+    </a>
+    <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+  </div>
+
+  <h2 class="post-card-title">
+    <a href={postUrl}>{title}</a>
+  </h2>
+
+  <p class="post-card-desc">{description}</p>
+
+  {tags.length > 0 && (
+    <div class="post-tags">
+      {tags.map((tag) => (
+        <a class="tag-chip" href={withBase(`/?tag=${encodeURIComponent(tag)}`)}>
+          #{tag}
+        </a>
+      ))}
+    </div>
+  )}
+</article>

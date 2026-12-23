@@ -1,0 +1,76 @@
+# 오픈엔진 랩 (OpenEngine Lab) 자동화 운영 및 품질 규칙
+
+이 문서는 **오픈엔진 랩 (`open-engine-lab`)** 블로그의 초안 작성, 검수, 발행 및 품질 기준을 정의합니다.
+
+---
+
+## 1. 정기 운영 스케줄
+
+- **정기 검수 및 발행 일정**: **매주 월·수·금 오후 9시 (21:00 KST)**
+- **사전 준비 규칙**: 매주 월·수·금 **오후 9시(21:00 KST) 전까지** 최신 주제 조사·자료 정리를 마치고 `drafts/` 폴더에 검수 가능한 마크다운 초안 준비를 완료합니다.
+- **자동화 운영 사이클**:
+  1. **초안 준비 (~21:00 KST)**: 에이전트가 최신 자료를 조사·정리하고 `drafts/`에 마크다운 초안 작성
+  2. **1분 검수 (21:00 KST)**: 운영자가 초안 내용(사실 관계 및 환각 여부)을 1~2분간 검토 후 발행 승인
+  3. **자동 발행**: 에이전트가 승인된 파일을 `src/content/blog/`로 이동하고 `git commit & push` 실행
+  4. **자동 배포**: GitHub Actions(`.github/workflows/deploy.yml`)가 `main` 브랜치 푸시를 감지해 빌드 후 GitHub Pages에 자동 배포
+
+---
+
+## 2. 명령어 기반 운영 규칙
+
+### 초안 작성 지시 (`"주제 X로 초안 써줘"`)
+- 발행 폴더(`src/content/blog/`)가 아닌 **`drafts/` 폴더에만** 마크다운 파일을 생성합니다.
+- 파일명은 영문 소문자와 하이픈(`-`)을 사용한 슬러그 형식을 권장합니다. (예: `drafts/2026-qwen-quantization-benchmark.md`)
+- 공식 문서·릴리즈 노트 등 확인 가능한 출처를 바탕으로 작성하며, 확인되지 않은 수치나 스펙은 추측하지 않습니다.
+
+### 발행 지시 (`"이 글 발행해줘"` / `"drafts/파일명 발행해줘"`)
+1. 해당 마크다운 파일의 frontmatter 스키마(`title`, `description`, `pubDate`, `updatedDate`, `tags`, `category`) 유효성을 확인합니다.
+2. 파일을 `drafts/`에서 `src/content/blog/`로 이동합니다.
+3. 변경 사항을 `git add`, `git commit`, `git push origin main`으로 푸시합니다.
+4. 배포 주소(`https://doobi7236.github.io/open-engine-lab/`) 반영을 위한 GitHub Actions 워크플로우 실행을 안내합니다.
+
+---
+
+## 3. Frontmatter 스키마
+
+모든 포스트(`drafts/`, `src/content/blog/`)는 아래 frontmatter 형식을 따릅니다.
+
+```yaml
+---
+title: "검색 키워드가 포함된 명확한 한국어 제목"
+description: "한국어 개발자 검색 의도를 반영한 1~2문장 요약 (120~155자 권장)"
+pubDate: 2026-12-23
+updatedDate: 2026-12-23
+category: "ai-agents" # local-llm | ai-agents | ai-news 중 택 1
+tags: ["opencode", "coding-agent", "local-llm"]
+---
+```
+
+---
+
+## 4. 카테고리 및 고정 태그 규칙
+
+### 카테고리 ID (3종 고정)
+
+| 카테고리 ID | 주제 | 특징 |
+| :--- | :--- | :--- |
+| `local-llm` | Qwen 등 최신 오픈웨이트 모델 출시·양자화 팁, VRAM/속도 비교 | 하드웨어·GPU 관련 검색 유입 |
+| `ai-agents` | OpenCode, 코딩 에이전트 업데이트, 프롬프트·워크플로우 팁 | 최신 키워드 상위 노출 유리 |
+| `ai-news` | 주요 AI 모델·오픈소스 릴리즈 노트 핵심 요약 | 주기적 포스팅으로 블로그 활성도 유지 |
+
+### 추천 태그 목록 (고정 사용 권장)
+
+- **모델 / 로컬 LLM**: `local-llm`, `qwen`, `ollama`, `quantization`, `benchmark`, `gpu`
+- **에이전트 / 개발 툴**: `opencode`, `ai-agent`, `coding-agent`, `automation`, `workflow`, `mcp`
+- **소식 / 가이드**: `ai-news`, `release-note`, `opensource`, `tutorial`, `troubleshooting`
+
+---
+
+## 5. 초안 작성 필수 품질 규칙
+
+`drafts/`에 초안을 작성할 때는 **반드시 아래 4가지 요소**를 모두 포함합니다.
+
+1. **핵심 변경점 3줄 요약**: 글 상단에 독자가 10초 만에 핵심을 파악할 수 있는 3줄 요약 배치
+2. **기존 방식/모델과의 차이점 표(Table)**: 비교 대상과의 차이를 마크다운 표로 정리
+3. **바로 따라 할 수 있는 설정값이나 명령어 예시**: 복사해서 바로 실행할 수 있는 JSON/YAML 설정 또는 CLI 명령어 코드 블록 제공
+4. **한국어 개발자 검색 키워드가 포함된 `title` / `description`**: 실제 개발자가 검색할 만한 기술명, 에러/설정 키워드, 연도/버전 정보를 자연스럽게 포함
