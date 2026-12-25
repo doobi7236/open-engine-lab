@@ -14,9 +14,9 @@
 - [x] **1. `[local-llm]`** 로컬 LLM 양자화(Quantization) 완벽 가이드: Q4_K_M, Q8, FP16 차이와 VRAM 용량별 선택 기준
   - **상태**: `[발행 완료]`
   - **파일**: `src/content/blog/local-llm-quantization-guide.md`
-- [ ] **2. `[ai-agents]`** 오픈소스 코딩 에이전트 OpenCode 핵심 구조와 로컬 LLM 연동 설정 가이드
-  - **상태**: `[대기]` *(참고: 초기 샘플 초안 `drafts/2026-opencode-local-llm-guide.md` 존재 — 2번 순서 진행 시 분량·구조 보강 예정)*
-  - **파일**: `-`
+- [x] **2. `[ai-agents]`** 오픈소스 코딩 에이전트 OpenCode 핵심 구조와 로컬 LLM 연동 설정 가이드
+  - **상태**: `[발행 완료]`
+  - **파일**: `src/content/blog/opencode-architecture-local-llm-guide.md`
 - [ ] **3. `[local-llm]`** VRAM 8GB·12GB·16GB·24GB 그래픽카드별 추천 로컬 LLM 모델 정리 (속도 vs 품질 기준)
   - **상태**: `[대기]`
   - **파일**: `-`
@@ -55,3 +55,15 @@
 - **진행 방식**:
   - `"다음 큐 초안 작성해줘"` 또는 정기 스케줄 실행 시 위에서부터 첫 번째 `[대기]` 항목을 `drafts/`에 작성하고 상태를 `[초안 완료 / 검수 대기]`로 갱신
   - 운영자 검수 후 `"발행해줘"` 승인 시 `src/content/blog/`로 이동 → `git commit & push` → 해당 항목을 `- [x]` 및 `[발행 완료]`로 갱신
+
+---
+
+## 10개 발행 완료 후 다음 단계 (필수 알림)
+
+10번 주제까지 모두 `[발행 완료]`가 되면 **운영자에게 즉시 알리고 아래 작업을 함께 진행**합니다.
+
+- [ ] **검색 엔진 등록**: 구글 서치 콘솔(Google Search Console) 및 네이버 서치어드바이저에 블로그 주소(`https://doobi7236.github.io/open-engine-lab/`)와 `sitemap-index.xml` 제출
+- [ ] **구글 애드센스 승인 신청**: 구글 애드센스 사이트 등록 및 심사 신청
+- [ ] **애드센스 코드 및 `ads.txt` 반영**:
+  - `src/components/BaseHead.astro`에 애드센스 소유권 확인·자동 광고 `<script>` 삽입
+  - `public/ads.txt` 파일 추가 후 `git commit & push`로 자동 배포
