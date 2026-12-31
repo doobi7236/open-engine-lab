@@ -17,9 +17,9 @@
 - [x] **2. `[ai-agents]`** 오픈소스 코딩 에이전트 OpenCode 핵심 구조와 로컬 LLM 연동 설정 가이드
   - **상태**: `[발행 완료]`
   - **파일**: `src/content/blog/opencode-architecture-local-llm-guide.md`
-- [ ] **3. `[local-llm]`** VRAM 8GB·12GB·16GB·24GB 그래픽카드별 추천 로컬 LLM 모델 정리 (속도 vs 품질 기준)
-  - **상태**: `[대기]`
-  - **파일**: `-`
+- [x] **3. `[local-llm]`** VRAM 8GB·12GB·16GB·24GB 그래픽카드별 추천 로컬 LLM 모델 정리 (속도 vs 품질 기준)
+  - **상태**: `[발행 완료]`
+  - **파일**: `src/content/blog/vram-gpu-local-llm-recommendations.md`
 - [ ] **4. `[ai-agents]`** 코딩 에이전트 MCP(Model Context Protocol)란? 작동 원리와 실무 활용 패턴 3가지
   - **상태**: `[대기]`
   - **파일**: `-`
