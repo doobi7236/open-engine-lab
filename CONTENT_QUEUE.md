@@ -20,9 +20,9 @@
 - [x] **3. `[local-llm]`** VRAM 8GB·12GB·16GB·24GB 그래픽카드별 추천 로컬 LLM 모델 정리 (속도 vs 품질 기준)
   - **상태**: `[발행 완료]`
   - **파일**: `src/content/blog/vram-gpu-local-llm-recommendations.md`
-- [ ] **4. `[ai-agents]`** 코딩 에이전트 MCP(Model Context Protocol)란? 작동 원리와 실무 활용 패턴 3가지
-  - **상태**: `[대기]`
-  - **파일**: `-`
+- [x] **4. `[ai-agents]`** 코딩 에이전트 MCP(Model Context Protocol)란? 작동 원리와 실무 활용 패턴 3가지
+  - **상태**: `[발행 완료]`
+  - **파일**: `src/content/blog/mcp-coding-agent-architecture-patterns.md`
 - [ ] **5. `[local-llm]`** Ollama vs LM Studio vs llama.cpp 실전 비교: 입문자부터 개발자까지 나에게 맞는 구동 도구는?
   - **상태**: `[대기]`
   - **파일**: `-`
